@@ -4,58 +4,256 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Your Talent Is Mine - RPG</title>
+
     <style>
-        * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
-        body, html { width: 100vw; height: 100vh; overflow: hidden; background: #2d5a27; font-family: sans-serif; color: white; }
-        canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-        
-        #hud-top { position: fixed; top: 10px; left: 15px; right: 15px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
-        .panel { background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 8px 12px; }
-        .bar-bg { width: 150px; height: 10px; background: #333; border-radius: 5px; overflow: hidden; margin-top: 4px; }
-        #hp-bar { width: 100%; height: 100%; background: #2ecc71; transition: width 0.2s; }
-        #fusion-bar { width: 0%; height: 100%; background: #f1c40f; }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
 
-        #log-box { position: fixed; top: 75px; left: 15px; max-width: 340px; background: rgba(0, 0, 0, 0.75); padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #ffd700; pointer-events: none; z-index: 10; }
-        #target-panel { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 30, 0.85); border: 1px solid #3498db; padding: 8px 16px; border-radius: 8px; text-align: center; display: none; z-index: 10; }
+        body, html {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: #2d5a27;
+            font-family: sans-serif;
+            color: white;
+        }
 
-        #joystick-zone { position: fixed; bottom: 0; left: 0; width: 45%; height: 70%; z-index: 5; }
-        #joystick-base { position: fixed; width: 100px; height: 100px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(255, 255, 255, 0.4); display: none; pointer-events: none; transform: translate(-50%, -50%); z-index: 6; }
-        #joystick-stick { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.7); transform: translate(-50%, -50%); }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
 
-        #action-buttons { position: fixed; bottom: 15px; right: 15px; display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; z-index: 20; }
-        .btn { height: 55px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.4); background: rgba(30, 35, 45, 0.9); color: white; font-weight: bold; font-size: 11px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; }
-        .btn:active { transform: scale(0.92); background: rgba(80, 90, 110, 0.9); }
-        .btn-atk { background: rgba(192, 57, 43, 0.9); grid-column: span 2; font-size: 14px; }
-        .btn-copy { background: rgba(142, 68, 173, 0.9); }
-        .btn-auto.active { background: #27ae60; border-color: #fff; }
-        #controls-hint { position: fixed; bottom: 12px; left: 15px; font-size: 11px; color: rgba(255,255,255,0.7); z-index: 10; pointer-events: none; }
+        #hud-top {
+            position: fixed;
+            top: 10px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        .bar-bg {
+            width: 150px;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        #hp-bar {
+            width: 100%;
+            height: 100%;
+            background: #2ecc71;
+            transition: width 0.2s;
+        }
+
+        #fusion-bar {
+            width: 0%;
+            height: 100%;
+            background: #f1c40f;
+        }
+
+        #log-box {
+            position: fixed;
+            top: 75px;
+            left: 15px;
+            max-width: 340px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #ffd700;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #target-panel {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 30, 0.85);
+            border: 1px solid #3498db;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            z-index: 10;
+        }
+
+        #joystick-zone {
+            touch-action: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 45%;
+            height: 70%;
+            z-index: 5;
+        }
+
+        #joystick-base {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            display: none;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+        }
+
+        #joystick-stick {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            transform: translate(-50%, -50%);
+        }
+
+        #action-buttons {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 64px);
+            gap: 8px;
+            z-index: 20;
+        }
+
+        .btn {
+            height: 55px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.4);
+            background: rgba(30, 35, 45, 0.9);
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .btn:active {
+            transform: scale(0.92);
+            background: rgba(80, 90, 110, 0.9);
+        }
+
+        .btn-atk {
+            background: rgba(192, 57, 43, 0.9);
+            grid-column: span 2;
+            font-size: 14px;
+        }
+
+        .btn-copy {
+            background: rgba(142, 68, 173, 0.9);
+        }
+
+        .btn-auto.active {
+            background: #27ae60;
+            border-color: #fff;
+        }
+
+        #controls-hint {
+            position: fixed;
+            bottom: 12px;
+            left: 15px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            z-index: 10;
+            pointer-events: none;
+        }
     </style>
 </head>
+
 <body>
 
 <div id="hud-top">
     <div class="panel">
-        <div><strong>Ye Tian</strong> (PV: <span id="hp-text">100</span>/100)</div>
-        <div class="bar-bg"><div id="hp-bar"></div></div>
-        <div style="font-size:11px; margin-top:4px; color:#ccc;">Recharge Copie: <span id="cd-text">Prêt</span></div>
+        <div>
+            <strong>Ye Tian</strong>
+            (PV: <span id="hp-text">100</span>/100)
+        </div>
+
+        <div class="bar-bg">
+            <div id="hp-bar"></div>
+        </div>
+
+        <div style="font-size:11px; margin-top:4px; color:#ccc;">
+            Recharge Copie:
+            <span id="cd-text">Prêt</span>
+        </div>
     </div>
+
     <div class="panel" style="text-align:right;">
-        <div>Talent Actif: <strong id="active-talent" style="color:#3498db;">Aucun</strong></div>
-        <div style="font-size:11px; color:#f1c40f;" id="fusion-text">Fusion: Inactive</div>
-        <div class="bar-bg" style="margin-left:auto;"><div id="fusion-bar"></div></div>
+        <div>
+            Talent Actif:
+            <strong id="active-talent" style="color:#3498db;">
+                Aucun
+            </strong>
+        </div>
+
+        <div style="font-size:11px; color:#f1c40f;" id="fusion-text">
+            Fusion: Inactive
+        </div>
+
+        <div class="bar-bg" style="margin-left:auto;">
+            <div id="fusion-bar"></div>
+        </div>
     </div>
 </div>
 
 <div id="target-panel">
-    <div id="target-name" style="font-weight:bold; font-size:14px;">Cible</div>
-    <div id="target-info" style="font-size:12px; color:#ccc;">Approchez pour analyser</div>
+    <div id="target-name" style="font-weight:bold; font-size:14px;">
+        Cible
+    </div>
+
+    <div id="target-info" style="font-size:12px; color:#ccc;">
+        Approchez pour analyser
+    </div>
 </div>
 
-<div id="log-box">Forêt de Linhai chargée ! Déplacez-vous (ZQSD/Flèches ou tactile gauche).</div>
-<div id="controls-hint">Clavier : ZQSD/Flèches = Bouger | Espace = Attaquer | E = Analyser | C = Copier</div>
+<div id="log-box">
+    Forêt de Linhai chargée ! Déplacez-vous (ZQSD/Flèches ou tactile gauche).
+</div>
+
+<div id="controls-hint">
+    Clavier : ZQSD/Flèches = Bouger |
+    Espace = Attaquer |
+    E = Analyser |
+    C = Copier
+</div>
 
 <div id="joystick-zone"></div>
-<div id="joystick-base"><div id="joystick-stick"></div></div>
+
+<div id="joystick-base">
+    <div id="joystick-stick"></div>
+</div>
 
 <div id="action-buttons">
     <button class="btn" id="btn-analyze">🔍<br>Analyser</button>
@@ -70,6 +268,11 @@
 <canvas id="game-canvas"></canvas>
 
 <script>
+
+// =====================================================
+// INITIALISATION DU CANVAS
+// =====================================================
+
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
@@ -77,309 +280,1219 @@ function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 }
+
 window.addEventListener('resize', resize);
 resize();
 
-// Joueur
+
+// =====================================================
+// JOUEUR
+// =====================================================
+
 const player = {
-    x: 0, z: 0, angle: 0,
-    hp: 100, maxHp: 100, speed: 180,
-    talents: [], activeTalentIndex: -1,
-    isFusing: false, fusionTimer: 0,
-    copyCooldown: 0, comboStep: 0, comboTimer: 0,
-    autoMode: false, dodgeTimer: 0
+    x: 0,
+    z: 0,
+    angle: 0,
+
+    hp: 100,
+    maxHp: 100,
+    speed: 180,
+
+    talents: [],
+    activeTalentIndex: -1,
+
+    isFusing: false,
+    fusionTimer: 0,
+
+    copyCooldown: 0,
+
+    comboStep: 0,
+    comboTimer: 0,
+
+    autoMode: false,
+    dodgeTimer: 0
 };
 
-// Décor arbres (coordonnées monde)
+
+// =====================================================
+// DÉCOR : ARBRES
+// =====================================================
+
 const trees = [];
+
 for (let i = 0; i < 60; i++) {
+
     const x = (Math.random() - 0.5) * 1800;
     const z = (Math.random() - 0.5) * 1800;
-    if (Math.hypot(x, z) > 120) trees.push({ x, z, r: 22 + Math.random() * 12 });
+
+    if (Math.hypot(x, z) > 120) {
+        trees.push({
+            x,
+            z,
+            r: 22 + Math.random() * 12
+        });
+    }
 }
 
-// Entités du prototype
+
+// =====================================================
+// PERSONNAGES ET MONSTRES
+// =====================================================
+
 const entities = [
-    { id: 'chendong', name: 'Chen Dong', type: 'npc', x: -140, z: -120, color: '#2ecc71', talent: 'Cultivation Moyen', awakened: true },
-    { id: 'yeyu', name: 'Ye Yu', type: 'npc', x: 140, z: -110, color: '#85c1e9', talent: 'Glace (Non éveillé)', awakened: false },
-    { id: 'liyunxing', name: 'Li Yunxing', type: 'npc', x: -180, z: 150, color: '#e67e22', talent: 'Maîtrise du Couteau', awakened: true },
-    { id: 'martre', name: "Martre de la Lune d'Argent", type: 'beast', x: 220, z: 160, color: '#ecf0f1', hp: 90, maxHp: 90, dmg: 12, talent: 'Vitesse x2', awakened: true },
-    { id: 'serpent', name: 'Serpent Tacheté', type: 'beast', x: 300, z: -220, color: '#9b59b6', hp: 110, maxHp: 110, dmg: 15, talent: 'Venin Mineur', awakened: true },
-    { id: 'loup1', name: 'Loup Gris (Meute)', type: 'beast', x: -320, z: -260, color: '#7f8c8d', hp: 70, maxHp: 70, dmg: 10, talent: null },
-    { id: 'loup2', name: 'Loup Gris (Meute)', type: 'beast', x: -360, z: -210, color: '#7f8c8d', hp: 70, maxHp: 70, dmg: 10, talent: null }
-].map(e => ({ ...e, dead: false, analyzed: false, copied: false, attackTimer: 0, telegraphing: false, hitFlash: 0 }));
 
-// Contrôles Clavier & Tactile
+    {
+        id: 'chendong',
+        name: 'Chen Dong',
+        type: 'npc',
+        x: -140,
+        z: -120,
+        color: '#2ecc71',
+        talent: 'Cultivation Moyen',
+        awakened: true
+    },
+
+    {
+        id: 'yeyu',
+        name: 'Ye Yu',
+        type: 'npc',
+        x: 140,
+        z: -110,
+        color: '#85c1e9',
+        talent: 'Glace (Non éveillé)',
+        awakened: false
+    },
+
+    {
+        id: 'liyunxing',
+        name: 'Li Yunxing',
+        type: 'npc',
+        x: -180,
+        z: 150,
+        color: '#e67e22',
+        talent: 'Maîtrise du Couteau',
+        awakened: true
+    },
+
+    {
+        id: 'martre',
+        name: "Martre de la Lune d'Argent",
+        type: 'beast',
+        x: 220,
+        z: 160,
+        color: '#ecf0f1',
+        hp: 90,
+        maxHp: 90,
+        dmg: 12,
+        talent: 'Vitesse x2',
+        awakened: true
+    },
+
+    {
+        id: 'serpent',
+        name: 'Serpent Tacheté',
+        type: 'beast',
+        x: 300,
+        z: -220,
+        color: '#9b59b6',
+        hp: 110,
+        maxHp: 110,
+        dmg: 15,
+        talent: 'Venin Mineur',
+        awakened: true
+    },
+
+    {
+        id: 'loup1',
+        name: 'Loup Gris (Meute)',
+        type: 'beast',
+        x: -320,
+        z: -260,
+        color: '#7f8c8d',
+        hp: 70,
+        maxHp: 70,
+        dmg: 10,
+        talent: null
+    },
+
+    {
+        id: 'loup2',
+        name: 'Loup Gris (Meute)',
+        type: 'beast',
+        x: -360,
+        z: -210,
+        color: '#7f8c8d',
+        hp: 70,
+        maxHp: 70,
+        dmg: 10,
+        talent: null
+    }
+
+].map(e => ({
+    ...e,
+    dead: false,
+    analyzed: false,
+    copied: false,
+    attackTimer: 0,
+    telegraphing: false,
+    hitFlash: 0
+}));
+
+
+// =====================================================
+// COMMANDES CLAVIER
+// =====================================================
+
 const keys = {};
-window.addEventListener('keydown', e => {
-    keys[e.key.toLowerCase()] = true;
-    if (e.code === 'Space') performAttack();
-    if (e.key.toLowerCase() === 'e') document.getElementById('btn-analyze').click();
-    if (e.key.toLowerCase() === 'c') document.getElementById('btn-copy').click();
-});
-window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
-let moveInput = { x: 0, y: 0 };
+window.addEventListener('keydown', e => {
+
+    keys[e.key.toLowerCase()] = true;
+
+    if (e.code === 'Space') {
+        performAttack();
+    }
+
+    if (e.key.toLowerCase() === 'e') {
+        document.getElementById('btn-analyze').click();
+    }
+
+    if (e.key.toLowerCase() === 'c') {
+        document.getElementById('btn-copy').click();
+    }
+});
+
+window.addEventListener('keyup', e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+
+// =====================================================
+// JOYSTICK TACTILE
+// =====================================================
+
+let moveInput = {
+    x: 0,
+    y: 0
+};
+
 const joyZone = document.getElementById('joystick-zone');
 const joyBase = document.getElementById('joystick-base');
 const joyStick = document.getElementById('joystick-stick');
-let joyTouchId = null, joyStart = { x: 0, y: 0 };
+
+let joyTouchId = null;
+let joyStart = {
+    x: 0,
+    y: 0
+};
 
 joyZone.addEventListener('touchstart', e => {
+
     e.preventDefault();
+
     const t = e.changedTouches[0];
+
     joyTouchId = t.identifier;
-    joyStart = { x: t.clientX, y: t.clientY };
+
+    joyStart = {
+        x: t.clientX,
+        y: t.clientY
+    };
+
     joyBase.style.display = 'block';
     joyBase.style.left = t.clientX + 'px';
     joyBase.style.top = t.clientY + 'px';
+
 });
+
 joyZone.addEventListener('touchmove', e => {
+
     e.preventDefault();
+
     for (let t of e.changedTouches) {
+
         if (t.identifier === joyTouchId) {
-            const dx = t.clientX - joyStart.x, dy = t.clientY - joyStart.y;
+
+            const dx = t.clientX - joyStart.x;
+            const dy = t.clientY - joyStart.y;
+
             const dist = Math.min(Math.hypot(dx, dy), 40);
             const ang = Math.atan2(dy, dx);
-            joyStick.style.transform = `translate(calc(-50% + ${Math.cos(ang)*dist}px), calc(-50% + ${Math.sin(ang)*dist}px))`;
-            moveInput = { x: (Math.cos(ang)*dist)/40, y: (Math.sin(ang)*dist)/40 };
+
+            joyStick.style.transform =
+                `translate(calc(-50% + ${Math.cos(ang) * dist}px),
+                calc(-50% + ${Math.sin(ang) * dist}px))`;
+
+            moveInput = {
+                x: (Math.cos(ang) * dist) / 40,
+                y: (Math.sin(ang) * dist) / 40
+            };
         }
     }
 });
+
 const resetJoy = e => {
+
     for (let t of e.changedTouches) {
+
         if (t.identifier === joyTouchId) {
-            joyTouchId = null; joyBase.style.display = 'none';
+
+            joyTouchId = null;
+            joyBase.style.display = 'none';
+
             joyStick.style.transform = 'translate(-50%, -50%)';
-            moveInput = { x: 0, y: 0 };
+
+            moveInput = {
+                x: 0,
+                y: 0
+            };
         }
     }
 };
+
 joyZone.addEventListener('touchend', resetJoy);
 joyZone.addEventListener('touchcancel', resetJoy);
 
-// Actions
-const logBox = document.getElementById('log-box');
-const log = msg => logBox.textContent = msg;
-let currentTarget = null;
 
-document.getElementById('btn-analyze').onclick = () => {
-    if (!currentTarget) return log("Aucune cible à proximité.");
-    currentTarget.analyzed = true;
-    log(`Analyse de ${currentTarget.name}${currentTarget.dead ? ' (Cadavre)' : ''} : ${currentTarget.talent ? 'Talent ' + currentTarget.talent : 'Aucun talent'}`);
+// =====================================================
+// SYSTÈME DE MESSAGES
+// =====================================================
+
+const logBox = document.getElementById('log-box');
+
+const log = msg => {
+    logBox.textContent = msg;
 };
 
+let currentTarget = null;
+
+
+// =====================================================
+// ANALYSER UNE CIBLE
+// =====================================================
+
+document.getElementById('btn-analyze').onclick = () => {
+
+    if (!currentTarget) {
+        return log("Aucune cible à proximité.");
+    }
+
+    currentTarget.analyzed = true;
+
+    log(
+        `Analyse de ${currentTarget.name}` +
+        `${currentTarget.dead ? ' (Cadavre)' : ''} : ` +
+        `${currentTarget.talent ? 'Talent ' + currentTarget.talent : 'Aucun talent'}`
+    );
+};
+
+
+// =====================================================
+// COPIER UN TALENT
+// =====================================================
+
 document.getElementById('btn-copy').onclick = () => {
-    if (player.copyCooldown > 0) return log(`Copie en recharge (${Math.ceil(player.copyCooldown)}s).`);
-    if (!currentTarget) return log("Approchez-vous d'une cible.");
-    if (!currentTarget.analyzed) return log("Analysez d'abord la cible !");
-    if (currentTarget.copied) return log("Talent déjà copié.");
-    if (!currentTarget.talent) return log("Aucun talent à copier.");
-    if (!currentTarget.awakened) return log(`Échec : Le talent de ${currentTarget.name} n'est pas éveillé !`);
-    if (currentTarget.type === 'beast' && !currentTarget.dead) return log("Vainquez d'abord la bête !");
+
+    if (player.copyCooldown > 0) {
+        return log(
+            `Copie en recharge (${Math.ceil(player.copyCooldown / 86400)} jour(s)).`
+        );
+    }
+
+    if (!currentTarget) {
+        return log("Approchez-vous d'une cible.");
+    }
+
+    const distance = Math.hypot(
+        currentTarget.x - player.x,
+        currentTarget.z - player.z
+    );
+
+    if (distance > 45) {
+        return log(
+            "Vous devez toucher la cible pour copier son talent. Approchez-vous davantage."
+        );
+    }
+
+    if (!currentTarget.analyzed) {
+        return log("Analysez d'abord la cible !");
+    }
+
+    if (currentTarget.copied) {
+        return log("Talent déjà copié.");
+    }
+
+    if (!currentTarget.talent) {
+        return log("Aucun talent à copier.");
+    }
+
+    if (!currentTarget.awakened) {
+        return log(
+            `Échec : Le talent de ${currentTarget.name} n'est pas éveillé !`
+        );
+    }
+
+    if (currentTarget.type === 'beast' && !currentTarget.dead) {
+        return log("Vainquez d'abord la bête !");
+    }
 
     player.talents.push(currentTarget.talent);
+
     player.activeTalentIndex = player.talents.length - 1;
+
     currentTarget.copied = true;
-    player.copyCooldown = 240;
+
+    // Recharge de 30 jours
+    player.copyCooldown = 30 * 24 * 60 * 60;
+
     log(`✨ Talent copié : ${currentTarget.talent} !`);
 };
 
+
+// =====================================================
+// FUSION DES TALENTS
+// =====================================================
+
 document.getElementById('btn-fuse').onclick = () => {
-if (player.talents.length === 0) return log("Aucun talent à fusionner.");
-if (player.isFusing) return log("Fusion déjà en cours.");
-player.isFusing = true; player.fusionTimer = 10;
-log(⚡ Fusion de "${player.talents[player.activeTalentIndex]}" commencée (10s)...);
+
+    if (player.talents.length === 0) {
+        return log("Aucun talent à fusionner.");
+    }
+
+    if (player.isFusing) {
+        return log("Fusion déjà en cours.");
+    }
+
+    player.isFusing = true;
+
+    // 10 minutes
+    player.fusionTimer = 600;
+
+    log(
+        `⚡ Fusion de "${player.talents[player.activeTalentIndex]}" commencée (10 minutes)...`
+    );
 };
+
+
+// =====================================================
+// CHANGEMENT DE TALENT
+// =====================================================
+
 document.getElementById('btn-switch').onclick = () => {
-if (player.talents.length === 0) return log("Aucun talent disponible.");
-player.activeTalentIndex = (player.activeTalentIndex + 1) % player.talents.length;
-log(Talent sélectionné : ${player.talents[player.activeTalentIndex]});
+
+    if (player.talents.length === 0) {
+        return log("Aucun talent disponible.");
+    }
+
+    player.activeTalentIndex =
+        (player.activeTalentIndex + 1) % player.talents.length;
+
+    log(
+        `Talent sélectionné : ${player.talents[player.activeTalentIndex]}`
+    );
 };
+
+
+// =====================================================
+// ESQUIVE
+// =====================================================
+
 document.getElementById('btn-dodge').onclick = () => {
-if (player.dodgeTimer <= 0) { player.dodgeTimer = 0.4; log("💨 Esquive !"); }
+
+    if (player.dodgeTimer <= 0) {
+
+        player.dodgeTimer = 0.4;
+
+        log("💨 Esquive !");
+    }
 };
+
+
+// =====================================================
+// MODE AUTOMATIQUE
+// =====================================================
+
 const btnAuto = document.getElementById('btn-auto');
+
 btnAuto.onclick = () => {
-player.autoMode = !player.autoMode;
-btnAuto.classList.toggle('active', player.autoMode);
-log(player.autoMode ? "🤖 Mode Auto activé." : "Mode Auto désactivé.");
+
+    player.autoMode = !player.autoMode;
+
+    btnAuto.classList.toggle('active', player.autoMode);
+
+    log(
+        player.autoMode
+            ? "🤖 Mode Auto activé."
+            : "Mode Auto désactivé."
+    );
 };
+
+
+// =====================================================
+// ATTAQUE
+// =====================================================
+
 function performAttack() {
-player.comboStep = (player.comboStep % 3) + 1;
-player.comboTimer = 0.5;
-const activeTal = player.talents[player.activeTalentIndex] || "";
-let dmg = 15 + (player.comboStep * 5);
-if (activeTal.includes("Couteau") && player.comboStep === 3) {
-dmg += 20; log("🗡️ Frappe de précision !");
+
+    player.comboStep = (player.comboStep % 3) + 1;
+
+    player.comboTimer = 0.5;
+
+    const activeTal =
+        player.talents[player.activeTalentIndex] || "";
+
+    let dmg = 15 + (player.comboStep * 5);
+
+    if (
+        activeTal.includes("Couteau") &&
+        player.comboStep === 3
+    ) {
+        dmg += 20;
+        log("🗡️ Frappe de précision !");
+    }
+
+    if (
+        currentTarget &&
+        currentTarget.type === 'beast' &&
+        !currentTarget.dead
+    ) {
+
+        const distance = Math.hypot(
+            currentTarget.x - player.x,
+            currentTarget.z - player.z
+        );
+
+        if (distance < 95) {
+
+            currentTarget.hp = Math.max(
+                0,
+                currentTarget.hp - dmg
+            );
+
+            currentTarget.hitFlash = 0.15;
+
+            if (currentTarget.hp === 0) {
+
+                currentTarget.dead = true;
+
+                log(
+                    `💀 ${currentTarget.name} vaincu ! Analysez/copiez son cadavre.`
+                );
+            }
+        }
+    }
 }
-if (currentTarget && currentTarget.type === 'beast' && !currentTarget.dead) {
-if (Math.hypot(currentTarget.x - player.x, currentTarget.z - player.z) < 95) {
-currentTarget.hp = Math.max(0, currentTarget.hp - dmg);
-currentTarget.hitFlash = 0.15;
-if (currentTarget.hp === 0) {
-currentTarget.dead = true;
-log(💀 ${currentTarget.name} vaincu ! Analysez/copiez son cadavre.);
-}
-}
-}
-}
+
 document.getElementById('btn-attack').onclick = performAttack;
-// Rendu 3D Isométrique / Perspective Stylisée (Fonctionne sur tous navigateurs)
+
+
+// =====================================================
+// BOUCLE PRINCIPALE DU JEU
+// =====================================================
+
 let lastTime = performance.now();
+
 function loop(now) {
-const dt = Math.min((now - lastTime) / 1000, 0.1);
-lastTime = now;
-if (player.copyCooldown > 0) player.copyCooldown = Math.max(0, player.copyCooldown - dt);
-if (player.dodgeTimer > 0) player.dodgeTimer = Math.max(0, player.dodgeTimer - dt);
-if (player.comboTimer > 0) { player.comboTimer -= dt; if (player.comboTimer <= 0) player.comboStep = 0; }
-if (player.isFusing) {
-player.fusionTimer -= dt;
-if (player.fusionTimer <= 0) { player.isFusing = false; log(✅ Fusion terminée : ${player.talents[player.activeTalentIndex]} !); }
+
+    const dt = Math.min(
+        (now - lastTime) / 1000,
+        0.1
+    );
+
+    lastTime = now;
+
+
+    // ---------------------------------------------
+    // MISE À JOUR DES TEMPS
+    // ---------------------------------------------
+
+    if (player.copyCooldown > 0) {
+        player.copyCooldown = Math.max(
+            0,
+            player.copyCooldown - dt
+        );
+    }
+
+    if (player.dodgeTimer > 0) {
+        player.dodgeTimer = Math.max(
+            0,
+            player.dodgeTimer - dt
+        );
+    }
+
+    if (player.comboTimer > 0) {
+
+        player.comboTimer -= dt;
+
+        if (player.comboTimer <= 0) {
+            player.comboStep = 0;
+        }
+    }
+
+
+    // ---------------------------------------------
+    // FUSION
+    // ---------------------------------------------
+
+    if (player.isFusing) {
+
+        player.fusionTimer -= dt;
+
+        if (player.fusionTimer <= 0) {
+
+            player.fusionTimer = 0;
+
+            player.isFusing = false;
+
+            log(
+                `✅ Fusion terminée : ${player.talents[player.activeTalentIndex]} !`
+            );
+        }
+    }
+
+
+    // ---------------------------------------------
+    // TALENT ACTIF ET VITESSE
+    // ---------------------------------------------
+
+    const activeTal =
+        player.talents[player.activeTalentIndex] || "";
+
+    let spd = activeTal.includes("Vitesse")
+        ? player.speed * 2
+        : player.speed;
+
+    if (player.dodgeTimer > 0) {
+        spd *= 2.4;
+    }
+
+
+    // ---------------------------------------------
+    // DÉPLACEMENT
+    // ---------------------------------------------
+
+    let mx = moveInput.x;
+    let my = moveInput.y;
+
+    if (keys['z'] || keys['w'] || keys['arrowup']) {
+        my -= 1;
+    }
+
+    if (keys['s'] || keys['arrowdown']) {
+        my += 1;
+    }
+
+    if (keys['q'] || keys['a'] || keys['arrowleft']) {
+        mx -= 1;
+    }
+
+    if (keys['d'] || keys['arrowright']) {
+        mx += 1;
+    }
+
+
+    // ---------------------------------------------
+    // MODE AUTOMATIQUE
+    // ---------------------------------------------
+
+    if (player.autoMode) {
+
+        const beast = entities
+            .filter(e => e.type === 'beast' && !e.dead)
+            .sort((a, b) =>
+                Math.hypot(a.x - player.x, a.z - player.z) -
+                Math.hypot(b.x - player.x, b.z - player.z)
+            )[0];
+
+        if (beast) {
+
+            const dx = beast.x - player.x;
+            const dz = beast.z - player.z;
+
+            const d = Math.hypot(dx, dz);
+
+            if (d > 65) {
+
+                player.x += (dx / d) * spd * dt;
+                player.z += (dz / d) * spd * dt;
+
+                player.angle = Math.atan2(dz, dx);
+
+            } else if (player.comboTimer <= 0.15) {
+
+                performAttack();
+            }
+        }
+
+    } else if (mx !== 0 || my !== 0) {
+
+        const len = Math.hypot(mx, my);
+
+        player.x += (mx / len) * spd * dt;
+        player.z += (my / len) * spd * dt;
+
+        player.angle = Math.atan2(my, mx);
+    }
+
+
+    // ---------------------------------------------
+    // INTELLIGENCE ARTIFICIELLE DES BÊTES
+    // ---------------------------------------------
+
+    for (let ent of entities) {
+
+        if (ent.hitFlash > 0) {
+            ent.hitFlash -= dt;
+        }
+
+        if (ent.type === 'beast' && !ent.dead) {
+
+            const dx = player.x - ent.x;
+            const dz = player.z - ent.z;
+
+            const d = Math.hypot(dx, dz);
+
+            if (d < 320 && d > 55) {
+
+                ent.x += (dx / d) * 95 * dt;
+                ent.z += (dz / d) * 95 * dt;
+
+            } else if (d <= 55) {
+
+                ent.attackTimer += dt;
+
+                if (ent.attackTimer > 1.4) {
+                    ent.telegraphing = true;
+                }
+
+                if (ent.attackTimer > 2.1) {
+
+                    ent.attackTimer = 0;
+                    ent.telegraphing = false;
+
+                    if (player.dodgeTimer <= 0) {
+
+                        player.hp = Math.max(
+                            0,
+                            player.hp - ent.dmg
+                        );
+
+                        if (player.hp === 0) {
+
+                            player.hp = 100;
+                            player.x = 0;
+                            player.z = 0;
+
+                            log(
+                                "Vaincu ! Réapparition au camp."
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+    // ---------------------------------------------
+    // DÉTECTION DE LA CIBLE LA PLUS PROCHE
+    // ---------------------------------------------
+
+    currentTarget = null;
+
+    let minD = 140;
+
+    for (let ent of entities) {
+
+        const d = Math.hypot(
+            ent.x - player.x,
+            ent.z - player.z
+        );
+
+        if (d < minD) {
+
+            minD = d;
+            currentTarget = ent;
+        }
+    }
+
+
+    // ---------------------------------------------
+    // DESSIN DU MONDE
+    // ---------------------------------------------
+
+    ctx.fillStyle = '#3b7a3e';
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const cx = canvas.width / 2 - player.x;
+
+    const cy =
+        canvas.height / 2 - player.z * 0.75;
+
+
+    // ---------------------------------------------
+    // GRILLE DU SOL
+    // ---------------------------------------------
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+
+    const gridSize = 80;
+
+    const startX =
+        Math.floor((player.x - canvas.width) / gridSize) * gridSize;
+
+    const endX = player.x + canvas.width;
+
+    const startZ =
+        Math.floor((player.z - canvas.height) / gridSize) * gridSize;
+
+    const endZ = player.z + canvas.height;
+
+    for (
+        let gx = startX;
+        gx < endX;
+        gx += gridSize
+    ) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(cx + gx, 0);
+
+        ctx.lineTo(
+            cx + gx,
+            canvas.height
+        );
+
+        ctx.stroke();
+    }
+
+    for (
+        let gz = startZ;
+        gz < endZ;
+        gz += gridSize
+    ) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            0,
+            cy + gz * 0.75
+        );
+
+        ctx.lineTo(
+            canvas.width,
+            cy + gz * 0.75
+        );
+
+        ctx.stroke();
+    }
+
+
+    // ---------------------------------------------
+    // TRI DES OBJETS PAR PROFONDEUR
+    // ---------------------------------------------
+
+    const renderList = [
+
+        ...trees.map(t => ({
+            kind: 'tree',
+            z: t.z,
+            obj: t
+        })),
+
+        ...entities.map(e => ({
+            kind: 'ent',
+            z: e.z,
+            obj: e
+        })),
+
+        {
+            kind: 'player',
+            z: player.z
+        }
+
+    ].sort((a, b) => a.z - b.z);
+
+
+    // ---------------------------------------------
+    // AFFICHAGE DES OBJETS
+    // ---------------------------------------------
+
+    for (let item of renderList) {
+
+        // ARBRES
+        if (item.kind === 'tree') {
+
+            const sx = cx + item.obj.x;
+            const sy = cy + item.obj.z * 0.75;
+            const r = item.obj.r;
+
+            // Ombre
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+
+            ctx.beginPath();
+
+            ctx.ellipse(
+                sx,
+                sy + 5,
+                r,
+                r * 0.5,
+                0,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            // Tronc
+            ctx.fillStyle = '#5c4033';
+
+            ctx.fillRect(
+                sx - 6,
+                sy - 25,
+                12,
+                25
+            );
+
+            // Feuillage
+            ctx.fillStyle = '#1e5631';
+
+            ctx.beginPath();
+
+            ctx.arc(
+                sx,
+                sy - 38,
+                r,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            ctx.fillStyle = '#27ae60';
+
+            ctx.beginPath();
+
+            ctx.arc(
+                sx - 4,
+                sy - 44,
+                r * 0.7,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+        }
+
+
+        // PERSONNAGES ET MONSTRES
+        else if (item.kind === 'ent') {
+
+            const e = item.obj;
+
+            const sx = cx + e.x;
+            const sy = cy + e.z * 0.75;
+
+            // Cercle de sélection
+            if (currentTarget === e) {
+
+                ctx.strokeStyle = '#ffd700';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+
+                ctx.ellipse(
+                    sx,
+                    sy,
+                    28,
+                    16,
+                    0,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.stroke();
+            }
+
+            // Ombre
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+
+            ctx.beginPath();
+
+            ctx.ellipse(
+                sx,
+                sy,
+                18,
+                10,
+                0,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            ctx.save();
+
+            ctx.translate(sx, sy);
+
+            if (e.dead) {
+                ctx.rotate(Math.PI / 2);
+            }
+
+            ctx.fillStyle =
+                e.hitFlash > 0
+                    ? '#ff0000'
+                    : (e.telegraphing ? '#ffaa00' : e.color);
+
+            if (e.type === 'beast') {
+
+                ctx.fillRect(
+                    -18,
+                    -24,
+                    36,
+                    24
+                );
+
+                ctx.fillStyle = '#222';
+
+                ctx.fillRect(
+                    8,
+                    -20,
+                    6,
+                    6
+                );
+
+            } else {
+
+                ctx.fillRect(
+                    -10,
+                    -34,
+                    20,
+                    34
+                );
+
+                ctx.fillStyle = '#fad7a0';
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    0,
+                    -42,
+                    10,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+            }
+
+            ctx.restore();
+
+            // Nom
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+
+            ctx.fillText(
+                e.name,
+                sx,
+                sy - 56
+            );
+        }
+
+
+        // JOUEUR : YE TIAN
+        else if (item.kind === 'player') {
+
+            const sx = canvas.width / 2;
+            const sy = canvas.height / 2;
+
+            // Ombre
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+
+            ctx.beginPath();
+
+            ctx.ellipse(
+                sx,
+                sy,
+                18,
+                10,
+                0,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            // Corps
+            ctx.fillStyle = '#2980b9';
+
+            ctx.fillRect(
+                sx - 10,
+                sy - 34,
+                20,
+                34
+            );
+
+            // Tête
+            ctx.fillStyle = '#fad7a0';
+
+            ctx.beginPath();
+
+            ctx.arc(
+                sx,
+                sy - 42,
+                10,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            // Épée
+            const swordAngle =
+                player.angle +
+                (
+                    player.comboTimer > 0
+                        ? (player.comboStep % 2 === 0 ? 1 : -1)
+                        : 0
+                );
+
+            ctx.strokeStyle = '#ecf0f1';
+            ctx.lineWidth = 4;
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+                sx,
+                sy - 18
+            );
+
+            ctx.lineTo(
+                sx + Math.cos(swordAngle) * 36,
+                sy - 18 + Math.sin(swordAngle) * 36
+            );
+
+            ctx.stroke();
+
+            // Effet d'attaque
+            if (player.comboTimer > 0) {
+
+                ctx.strokeStyle = 'rgba(52, 152, 219, 0.7)';
+                ctx.lineWidth = 6;
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    sx,
+                    sy - 18,
+                    42,
+                    player.angle - 0.8,
+                    player.angle + 0.8
+                );
+
+                ctx.stroke();
+            }
+        }
+    }
+
+
+    // =================================================
+    // MISE À JOUR DE L'INTERFACE
+    // =================================================
+
+    const targetPanel =
+        document.getElementById('target-panel');
+
+    if (currentTarget) {
+
+        targetPanel.style.display = 'block';
+
+        document.getElementById('target-name').textContent =
+            currentTarget.name +
+            (currentTarget.dead ? " [Cadavre]" : "");
+
+        document.getElementById('target-info').textContent =
+
+            currentTarget.type === 'beast' &&
+            !currentTarget.dead
+
+                ? `PV : ${currentTarget.hp}/${currentTarget.maxHp}`
+
+                : (
+                    currentTarget.analyzed
+                        ? (currentTarget.talent || "Aucun talent")
+                        : "Non analysé"
+                );
+
+    } else {
+
+        targetPanel.style.display = 'none';
+    }
+
+
+    // Points de vie
+    document.getElementById('hp-text').textContent =
+        player.hp;
+
+    document.getElementById('hp-bar').style.width =
+        (player.hp / player.maxHp * 100) + '%';
+
+
+    // Recharge de copie
+    document.getElementById('cd-text').textContent =
+
+        player.copyCooldown > 0
+
+            ? Math.ceil(player.copyCooldown / 86400) + ' j'
+
+            : 'Prêt';
+
+
+    // Talent actif
+    document.getElementById('active-talent').textContent =
+        activeTal || 'Aucun';
+
+
+    // Fusion
+    document.getElementById('fusion-text').textContent =
+
+        player.isFusing
+
+            ? `Fusion : ${Math.ceil(player.fusionTimer / 60)} min`
+
+            : 'Fusion : inactive';
+
+
+    // Barre de fusion
+    document.getElementById('fusion-bar').style.width =
+
+        player.isFusing
+
+            ? ((600 - player.fusionTimer) / 600 * 100) + '%'
+
+            : '0%';
+
+
+    // Relancer la boucle
+    requestAnimationFrame(loop);
 }
-const activeTal = player.talents[player.activeTalentIndex] || "";
-let spd = activeTal.includes("Vitesse") ? player.speed * 2 : player.speed;
-if (player.dodgeTimer > 0) spd *= 2.4;
-// Mouvement
-let mx = moveInput.x, my = moveInput.y;
-if (keys['z'] || keys['w'] || keys['arrowup']) my -= 1;
-if (keys['s'] || keys['arrowdown']) my += 1;
-if (keys['q'] || keys['a'] || keys['arrowleft']) mx -= 1;
-if (keys['d'] || keys['arrowright']) mx += 1;
-if (player.autoMode) {
-const beast = entities.find(e => e.type === 'beast' && !e.dead);
-if (beast) {
-const dx = beast.x - player.x, dz = beast.z - player.z, d = Math.hypot(dx, dz);
-if (d > 65) { player.x += (dx/d)spddt; player.z += (dz/d)spddt; player.angle = Math.atan2(dz, dx); }
-else if (player.comboTimer <= 0.15) performAttack();
-}
-} else if (mx !== 0 || my !== 0) {
-const len = Math.hypot(mx, my);
-player.x += (mx / len) * spd * dt;
-player.z += (my / len) * spd * dt;
-player.angle = Math.atan2(my, mx);
-}
-// IA Bêtes
-for (let ent of entities) {
-if (ent.hitFlash > 0) ent.hitFlash -= dt;
-if (ent.type === 'beast' && !ent.dead) {
-const dx = player.x - ent.x, dz = player.z - ent.z, d = Math.hypot(dx, dz);
-if (d < 320 && d > 55) { ent.x += (dx/d)95dt; ent.z += (dz/d)95dt; }
-else if (d <= 55) {
-ent.attackTimer += dt;
-if (ent.attackTimer > 1.4) ent.telegraphing = true;
-if (ent.attackTimer > 2.1) {
-ent.attackTimer = 0; ent.telegraphing = false;
-if (player.dodgeTimer <= 0) {
-player.hp = Math.max(0, player.hp - ent.dmg);
-if (player.hp === 0) { player.hp = 100; player.x = 0; player.z = 0; log("Vaincu ! Réapparition au camp."); }
-}
-}
-}
-}
-}
-// Cible proche
-currentTarget = null;
-let minD = 140;
-for (let ent of entities) {
-const d = Math.hypot(ent.x - player.x, ent.z - player.z);
-if (d < minD) { minD = d; currentTarget = ent; }
-}
-// --- DESSIN DU MONDE 3D STYLISÉ ---
-ctx.fillStyle = '#3b7a3e';
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-const cx = canvas.width / 2 - player.x;
-const cy = canvas.height / 2 - player.z * 0.75; // Perspective inclinée style 3DS
-// Grille d'herbe pour repère de mouvement
-ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-ctx.lineWidth = 1;
-const gridSize = 80;
-const startX = Math.floor((player.x - canvas.width) / gridSize) * gridSize;
-const endX = player.x + canvas.width;
-const startZ = Math.floor((player.z - canvas.height) / gridSize) * gridSize;
-const endZ = player.z + canvas.height;
-for (let gx = startX; gx < endX; gx += gridSize) {
-ctx.beginPath(); ctx.moveTo(cx + gx, 0); ctx.lineTo(cx + gx, canvas.height); ctx.stroke();
-}
-for (let gz = startZ; gz < endZ; gz += gridSize) {
-ctx.beginPath(); ctx.moveTo(0, cy + gz * 0.75); ctx.lineTo(canvas.width, cy + gz * 0.75); ctx.stroke();
-}
-// Trier tous les objets par profondeur Z (rendu 2.5D/3D)
-const renderList = [
-...trees.map(t => ({ kind: 'tree', z: t.z, obj: t })),
-...entities.map(e => ({ kind: 'ent', z: e.z, obj: e })),
-{ kind: 'player', z: player.z }
-].sort((a, b) => a.z - b.z);
-for (let item of renderList) {
-if (item.kind === 'tree') {
-const sx = cx + item.obj.x, sy = cy + item.obj.z * 0.75, r = item.obj.r;
-ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(sx, sy + 5, r, r0.5, 0, 0, Math.PI2); ctx.fill();
-ctx.fillStyle = '#5c4033'; ctx.fillRect(sx - 6, sy - 25, 12, 25);
-ctx.fillStyle = '#1e5631'; ctx.beginPath(); ctx.arc(sx, sy - 38, r, 0, Math.PI2); ctx.fill();
-ctx.fillStyle = '#27ae60'; ctx.beginPath(); ctx.arc(sx - 4, sy - 44, r0.7, 0, Math.PI2); ctx.fill();
-} else if (item.kind === 'ent') {
-const e = item.obj, sx = cx + e.x, sy = cy + e.z * 0.75;
-// Cercle de sélection si cible proche
-if (currentTarget === e) {
-ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2;
-ctx.beginPath(); ctx.ellipse(sx, sy, 28, 16, 0, 0, Math.PI2); ctx.stroke();
-}
-ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(sx, sy, 18, 10, 0, 0, Math.PI2); ctx.fill();ctx.save(); ctx.translate(sx, sy);
-if (e.dead) ctx.rotate(Math.PI / 2);
-ctx.fillStyle = e.hitFlash > 0 ? '#ff0000' : (e.telegraphing ? '#ffaa00' : e.color);
-if (e.type === 'beast') {
-ctx.fillRect(-18, -24, 36, 24);
-ctx.fillStyle = '#222'; ctx.fillRect(8, -20, 6, 6);
-} else {
-ctx.fillRect(-10, -34, 20, 34);
-ctx.fillStyle = '#fad7a0'; ctx.beginPath(); ctx.arc(0, -42, 10, 0, Math.PI2); ctx.fill();
-}
-ctx.restore();
-ctx.fillStyle = 'white'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-ctx.fillText(e.name, sx, sy - 56);
-} else if (item.kind === 'player') {
-const sx = canvas.width / 2, sy = canvas.height / 2;
-ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(sx, sy, 18, 10, 0, 0, Math.PI2); ctx.fill();
-// Corps Ye Tian
-ctx.fillStyle = '#2980b9'; ctx.fillRect(sx - 10, sy - 34, 20, 34);
-ctx.fillStyle = '#fad7a0'; ctx.beginPath(); ctx.arc(sx, sy - 42, 10, 0, Math.PI2); ctx.fill();
-// Épée & Arc d'attaque
-const swordAngle = player.angle + (player.comboTimer > 0 ? (player.comboStep % 2 === 0 ? 1 : -1) : 0);
-ctx.strokeStyle = '#ecf0f1'; ctx.lineWidth = 4;
-ctx.beginPath(); ctx.moveTo(sx, sy - 18);
-ctx.lineTo(sx + Math.cos(swordAngle) * 36, sy - 18 + Math.sin(swordAngle) * 36);
-ctx.stroke();
-if (player.comboTimer > 0) {
-ctx.strokeStyle = 'rgba(52, 152, 219, 0.7)'; ctx.lineWidth = 6;
-ctx.beginPath(); ctx.arc(sx, sy - 18, 42, player.angle - 0.8, player.angle + 0.8); ctx.stroke();
-}
-}
-}
-// Mise à jour HUD
-const targetPanel = document.getElementById('target-panel');
-if (currentTarget) {
-targetPanel.style.display = 'block';
-document.getElementById('target-name').textContent = currentTarget.name + (currentTarget.dead ? " [Cadavre]" : "");
-document.getElementById('target-info').textContent = currentTarget.type === 'beast' && !currentTarget.dead
-? PV: ${currentTarget.hp}/${currentTarget.maxHp}
-: (currentTarget.analyzed ? (currentTarget.talent || "Aucun talent") : "Non analysé");
-} else targetPanel.style.display = 'none';
-document.getElementById('hp-text').textContent = player.hp;
-document.getElementById('hp-bar').style.width = (player.hp / player.maxHp * 100) + '%';
-document.getElementById('cd-text').textContent = player.copyCooldown > 0 ? Math.ceil(player.copyCooldown) + 's' : 'Prêt';
-document.getElementById('active-talent').textContent = activeTal || 'Aucun';
-document.getElementById('fusion-text').textContent = player.isFusing ? Fusion: ${Math.ceil(player.fusionTimer)}s : 'Fusion: Inactive';
-document.getElementById('fusion-bar').style.width = player.isFusing ? ((10 - player.fusionTimer) / 10 * 100) + '%' : '0%';
+
+
+// =====================================================
+// LANCEMENT DU JEU
+// =====================================================
+
 requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
 
+</script>
 
-
-### Ce qui change immédiatement
-* **Affichage garanti :** Dès que GitHub aura mis à jour la page (1 minute après *Commit changes*), vous verrez aussitôt la forêt, les arbres avec ombres, Ye Tian, son épée, Chen Dong, Ye Yu, Li Yunxing et les bêtes.
-* **Jouable au clavier et au tactile :** Vous pouvez tester sur votre ordinateur avec les touches **ZQSD / Flèches** et **Espace** pour attaquer, tout en gardant les commandes tactiles sur Android.
-
-<FollowUp>
-Une fois ce code mis à jour sur GitHub, voyez-vous enfin **Ye Tian et les personnages dans la forêt** à l'écran ?
-</FollowUp>
+</body>
+</html>
